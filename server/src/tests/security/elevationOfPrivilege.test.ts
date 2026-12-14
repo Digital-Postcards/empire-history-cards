@@ -61,14 +61,14 @@ describe("TB2-E1: manager can make themselves super admin", () => {
       .get("/api/users")
       .set("Cookie", [managerCookie]);
 
-    expect(before.status).toBe(403);
+    expect(before.status).toEqual(403);
 
     const putRes = await request(app)
       .patch(`/api/users/${MANAGER_ID}`)
       .set("Cookie", [managerCookie])
       .send({ role: "super_admin" });
 
-    expect(putRes.status).toBe(403);
+    expect(putRes.status).toEqual(403);
 
     const newCookie = await loginAsManager();
 
@@ -76,6 +76,6 @@ describe("TB2-E1: manager can make themselves super admin", () => {
       .get("/api/users")
       .set("Cookie", [newCookie]);
 
-    expect(after.status).toBe(403);
+    expect(after.status).toEqual(403);
   });
 });

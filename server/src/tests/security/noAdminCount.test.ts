@@ -57,6 +57,6 @@ describe("TB3-D1: last super admin can be deleted with no guard", () => {
       .delete(`/api/users/${SUPER_ADMIN_ID}`)
       .set("Cookie", [cookie]);
 
-    expect(res.status).toBe(400);
+    expect(res.status).toEqual(400);
   });
 });

@@ -14,7 +14,18 @@ import {
     Typography,
     Avatar,
 } from "@mui/material";
-import { ChevronLeft, LogOut, Upload, CreditCard, Users, Home, Settings, ClipboardList, Map } from "lucide-react";
+import {
+    ChevronLeft,
+    LogOut,
+    Upload,
+    CreditCard,
+    Users,
+    Home,
+    Settings,
+    ClipboardList,
+    Map,
+    Route as RouteIcon,
+} from "lucide-react";
 import { useApi } from "hooks";
 import { ApplicationContext, UserRole } from "contexts/ApplicationContext";
 import { API_URL } from "utils/constants";
@@ -65,6 +76,12 @@ const navItems: NavItem[] = [
         title: "Map Editor",
         path: "/admin/map",
         icon: <Map size={20} />,
+        roles: [UserRole.SUPER_ADMIN, UserRole.MANAGER],
+    },
+    {
+        title: "Postcard Journeys",
+        path: "/admin/journeys",
+        icon: <RouteIcon size={20} />,
         roles: [UserRole.SUPER_ADMIN, UserRole.MANAGER],
     },
     {

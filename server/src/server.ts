@@ -6,6 +6,13 @@ import { SERVER_CONFIG } from "./config";
 dbconnect();
 
 // Start the server
-app.listen(SERVER_CONFIG.PORT, () => {
-  console.log(`Server is running at http://localhost:${SERVER_CONFIG.PORT}`);
-});
+const onListening = () => {
+  console.log(
+    `Server is running at http://${SERVER_CONFIG.HOST || "localhost"}:${SERVER_CONFIG.PORT}`,
+  );
+};
+if (SERVER_CONFIG.HOST) {
+  app.listen(SERVER_CONFIG.PORT, SERVER_CONFIG.HOST, onListening);
+} else {
+  app.listen(SERVER_CONFIG.PORT, onListening);
+}

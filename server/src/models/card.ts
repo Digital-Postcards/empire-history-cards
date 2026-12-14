@@ -1,16 +1,40 @@
-import { getModelForClass, prop, PropType, Ref } from '@typegoose/typegoose';
-import { IImage } from './image';
-import { ITag } from './tag';
+import { getModelForClass, prop, PropType, Ref } from "@typegoose/typegoose";
+import { IImage } from "./image";
+import { ITag } from "./tag";
 
 class Coordinates {
-	@prop()
-	public latitude?: number;
+  @prop()
+  public latitude?: number;
 
-	@prop()
-	public longitude?: number;
+  @prop()
+  public longitude?: number;
 }
 
-class ICard {
+// One stop on a postcard's journey. coordinates is an [x, y] pixel position on
+export class JourneyStop {
+  @prop({ required: true })
+  public country!: string;
+
+  @prop()
+  public city?: string;
+
+  @prop({ required: true, type: () => [Number] }, PropType.ARRAY)
+  public coordinates!: number[];
+}
+
+// A postcard's full journey: where it started, any stops on the way, and where it ended.
+export class Journey {
+  @prop({ required: true, _id: false })
+  public start!: JourneyStop;
+
+  @prop({ type: () => [JourneyStop], _id: false }, PropType.ARRAY)
+  public via?: JourneyStop[];
+
+  @prop({ required: true, _id: false })
+  public end!: JourneyStop;
+}
+
+export class ICard {
   @prop({ required: true, unique: true })
   public number!: number;
 
@@ -58,6 +82,12 @@ class ICard {
 
   @prop()
   public destinationLocation?: Coordinates;
+
+  @prop({ _id: false })
+  public journey?: Journey;
+
+  @prop({ default: false })
+  public isLocal?: boolean;
 
   @prop({ ref: () => ITag }, PropType.ARRAY)
   public themes?: Ref<ITag>[];

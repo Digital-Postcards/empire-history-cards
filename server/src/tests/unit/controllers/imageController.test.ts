@@ -40,7 +40,7 @@ describe("ImageController", () => {
 
       await controller.getImage(req, res);
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual(fakeImage);
     });
 
@@ -54,7 +54,7 @@ describe("ImageController", () => {
 
       await controller.getImage(req, res);
 
-      expect(res.statusCode).toBe(404);
+      expect(res.statusCode).toEqual(404);
       expect(res.body).toEqual({ error: "Image not found" });
     });
 
@@ -68,7 +68,7 @@ describe("ImageController", () => {
 
       await controller.getImage(req, res);
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({
         error: "Failed to retrieve image",
       });
@@ -88,7 +88,7 @@ describe("ImageController", () => {
       await controller.updateOrientation(req, res);
 
       expect(spy).not.toHaveBeenCalled();
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toEqual(400);
       expect(res.body).toEqual({
         error: "Orientation value is required",
       });
@@ -106,7 +106,7 @@ describe("ImageController", () => {
       await controller.updateOrientation(req, res);
 
       expect(spy).not.toHaveBeenCalled(); // wht is the goL HERE FOR THUS?
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toEqual(400);
     });
 
     it("does NOT 400 when orientation is 0, and calls the service", async () => {
@@ -124,7 +124,7 @@ describe("ImageController", () => {
       await controller.updateOrientation(req, res);
 
       expect(spy).toHaveBeenCalledWith(fakeImage._id, 0);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual(updated);
     });
 
@@ -142,7 +142,7 @@ describe("ImageController", () => {
 
       await controller.updateOrientation(req, res);
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual(updated);
     });
 
@@ -159,7 +159,7 @@ describe("ImageController", () => {
 
       await controller.updateOrientation(req, res);
 
-      expect(res.statusCode).toBe(404);
+      expect(res.statusCode).toEqual(404);
       expect(res.body).toEqual({ error: "Image not found" });
     });
 
@@ -176,7 +176,7 @@ describe("ImageController", () => {
 
       await controller.updateOrientation(req, res);
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({
         error: "Failed to update image orientation",
       });

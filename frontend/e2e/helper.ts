@@ -26,6 +26,7 @@ export async function dismissModal(page: Page): Promise<void> {
 export async function waitForMapReady(page: Page): Promise<void> {
     await page.waitForLoadState("networkidle");
     await expect(page.locator('[data-testid="empire-selector-title"]')).toBeVisible({ timeout: 10000 });
+    await page.locator('[data-testid="map-view-select"]').selectOption("empire");
 }
 
 /**

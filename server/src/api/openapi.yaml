@@ -71,6 +71,36 @@ paths:
           $ref: "#/components/responses/Error"
         "404":
           $ref: "#/components/responses/NotFound"
+  /cards/journeys:
+    get:
+      summary: Returns every card with only its journey fields
+      description: >
+        Returns cards of any type (postcards and trade cards) with just their number, type, images, journey and local flag,
+        in card number order. Used by the journey editor and, with hasJourney=true, by the public map.
+        Takes the same type and year filters as /cards.
+      parameters:
+        - in: query
+          name: type
+          description: Only return cards of this type, e.g. postcard
+          schema:
+            type: string
+        - in: query
+          name: hasJourney
+          description: When "true", only return cards that have a saved journey (used by the public map)
+          schema:
+            type: string
+            enum: ["true"]
+      responses:
+        "200":
+          description: A JSON array of cards with their journeys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PostcardJourney"
+        "400":
+          $ref: "#/components/responses/Error"
   /cards/{id}:
     get:
       summary: Represents a card
@@ -710,6 +740,61 @@ components:
         - themes
         - item
         - number
+    JourneyStop:
+      type: object
+      properties:
+        country:
+          type: string
+          maxLength: 100
+        city:
+          type: string
+          maxLength: 100
+        coordinates:
+          type: array
+          description: "[x, y] pixel position on the 1500 x 780 historic map image"
+          minItems: 2
+          maxItems: 2
+          items:
+            type: number
+      required:
+        - country
+        - coordinates
+    Journey:
+      type: object
+      properties:
+        start:
+          $ref: "#/components/schemas/JourneyStop"
+        via:
+          type: array
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/JourneyStop"
+        end:
+          $ref: "#/components/schemas/JourneyStop"
+      required:
+        - start
+        - end
+    PostcardJourney:
+      type: object
+      properties:
+        _id:
+          type: object
+        number:
+          type: number
+        item:
+          type: string
+        imageLinks:
+          type: array
+          items:
+            type: object
+        journey:
+          $ref: "#/components/schemas/Journey"
+        isLocal:
+          type: boolean
+      required:
+        - _id
+        - number
+        - item
     ScrapbookCard:
       type: object
       properties:

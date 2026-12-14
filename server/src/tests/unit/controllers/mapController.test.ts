@@ -64,7 +64,7 @@ describe("MapController.getAllLocations", () => {
       originalLocation: 1,
       postLocation: 1,
     });
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toEqual(200);
     expect(res.body).toEqual(cards);
   });
 
@@ -77,7 +77,7 @@ describe("MapController.getAllLocations", () => {
     await controller.getAllLocations(req, res, jest.fn());
 
     expect(spy).not.toHaveBeenCalled();
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toEqual(200);
     expect(res.body).toEqual([]);
   });
 
@@ -91,7 +91,7 @@ describe("MapController.getAllLocations", () => {
 
     await controller.getAllLocations(req, res, jest.fn());
 
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toEqual(400);
     expect(res.body).toEqual({ message: "boom" });
   });
 
@@ -131,7 +131,7 @@ describe("MapController.getCountries", () => {
     await controller.getCountries(req, res);
 
     expect(spy).toHaveBeenCalledWith("American");
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toEqual(200);
     expect(res.body).toEqual([validCountry]);
   });
 
@@ -146,7 +146,7 @@ describe("MapController.getCountries", () => {
     await controller.getCountries(req, res);
 
     expect(spy).toHaveBeenCalledWith(undefined);
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toEqual(200);
     expect(res.body).toEqual([]);
   });
 
@@ -160,7 +160,7 @@ describe("MapController.getCountries", () => {
 
     await controller.getCountries(req, res);
 
-    expect(res.statusCode).toBe(500);
+    expect(res.statusCode).toEqual(500);
     expect(res.body).toEqual({
       message: "Error fetching countries",
     });
@@ -192,7 +192,7 @@ describe("MapController.updateCountryCoordinates", () => {
     await controller.updateCountryCoordinates(req, res);
 
     expect(spy).toHaveBeenCalledWith("69e7b4decaadd2995940977f", [344, 242]);
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toEqual(200);
     expect(res.body).toEqual(validCountry);
   });
 
@@ -209,7 +209,7 @@ describe("MapController.updateCountryCoordinates", () => {
 
     await controller.updateCountryCoordinates(req, res);
 
-    expect(res.statusCode).toBe(404);
+    expect(res.statusCode).toEqual(404);
     expect(res.body).toEqual({ message: "Country not found" });
   });
 
@@ -226,7 +226,7 @@ describe("MapController.updateCountryCoordinates", () => {
 
     await controller.updateCountryCoordinates(req, res);
 
-    expect(res.statusCode).toBe(500);
+    expect(res.statusCode).toEqual(500);
     expect(res.body).toEqual({
       message: "Error updating coordinates",
     });
@@ -246,6 +246,6 @@ describe("MapController.updateCountryCoordinates", () => {
     await controller.updateCountryCoordinates(req, res);
 
     expect(spy).toHaveBeenCalledWith("abc123", undefined);
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toEqual(200);
   });
 });

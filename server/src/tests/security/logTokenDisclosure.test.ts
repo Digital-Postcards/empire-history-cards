@@ -41,7 +41,7 @@ async function readLogsAsSuperAdmin() {
     .get("/api/logs")
     .set("Cookie", [authCookie(adminToken)]);
 
-  expect(res.status).toBe(200);
+  expect(res.status).toEqual(200);
   expect(res.body.length).toBeGreaterThan(0);
   return JSON.stringify(res.body);
 }

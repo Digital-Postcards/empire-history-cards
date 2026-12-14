@@ -322,7 +322,7 @@ describe("loggerMiddleware: who the entry is attributed to", () => {
       .set("Cookie", [authCookie(forged)])
       .send({ email: "intruder@example.com", role: "super_admin" });
 
-    expect(res.status).toBe(401);
+    expect(res.status).toEqual(401);
     expect(lastEntry()).toMatchObject({
       statusCode: 401,
       userId: ADMIN_ID,

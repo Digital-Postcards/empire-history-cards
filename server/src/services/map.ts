@@ -1,6 +1,5 @@
 import CardModel from "../models/card";
 import CountryModel from "../models/country";
-
 export default class MapService {
   public async getCardsByEmpire(
     empire: string,
@@ -20,19 +19,11 @@ export default class MapService {
     return cards.map((card: any) => card.toObject());
   }
 
-  /**
-   * All countries, optionally narrowed to a single empire.
-   * An absent or empty empire returns every country.
-   */
   public async getCountries(empire?: string) {
     const filter = empire ? { empire } : {};
     return CountryModel.find(filter);
   }
 
-  /**
-   * Persist a country's new map coordinates after a drag.
-   * Returns null when no country matches the id.
-   */
   public async updateCountryCoordinates(id: string, coordinates: number[]) {
     return CountryModel.findByIdAndUpdate(id, { coordinates }, { new: true });
   }

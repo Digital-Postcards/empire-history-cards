@@ -5,7 +5,10 @@ dotenv.config();
 
 // Server configuration
 export const SERVER_CONFIG = {
-  PORT: process.env.PORT || 3002,
+  PORT: Number(process.env.PORT) || 3002,
+  // Production sets HOST=127.0.0.1 so the API is only reachable through the
+  // reverse proxy on the same machine. Unset means every address (local dev, CI).
+  HOST: process.env.HOST,
   API_SPEC_PATH: "./src/api/openapi.yaml",
 };
 

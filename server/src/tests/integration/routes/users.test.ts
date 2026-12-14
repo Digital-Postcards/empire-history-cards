@@ -76,7 +76,7 @@ describe("/api/users routes", () => {
       const res = await request(app).get("/api/users");
 
       expect(spy).not.toHaveBeenCalled();
-      expect(res.status).toBe(401);
+      expect(res.status).toEqual(401);
     });
 
     it("returns 401 for PATCH /:id with no cookie, so it is still behind authenticate", async () => {
@@ -87,7 +87,7 @@ describe("/api/users routes", () => {
         .send({ firstname: "New" });
 
       expect(spy).not.toHaveBeenCalled();
-      expect(res.status).toBe(401);
+      expect(res.status).toEqual(401);
     });
 
     it("returns 401 when the token is invalid", async () => {
@@ -98,7 +98,7 @@ describe("/api/users routes", () => {
         .set("Cookie", [authCookie("not-a-real-token")]);
 
       expect(spy).not.toHaveBeenCalled();
-      expect(res.status).toBe(401);
+      expect(res.status).toEqual(401);
     });
   });
 
@@ -111,7 +111,7 @@ describe("/api/users routes", () => {
         .set("Cookie", [managerCookie()]);
 
       expect(spy).not.toHaveBeenCalled();
-      expect(res.status).toBe(403);
+      expect(res.status).toEqual(403);
       expect(res.body).toEqual(MANAGER_DENIED);
     });
 
@@ -124,7 +124,7 @@ describe("/api/users routes", () => {
         .send({ email: "new@example.com", password: "secret" });
 
       expect(spy).not.toHaveBeenCalled();
-      expect(res.status).toBe(403);
+      expect(res.status).toEqual(403);
       expect(res.body).toEqual(MANAGER_DENIED);
     });
 
@@ -136,7 +136,7 @@ describe("/api/users routes", () => {
         .set("Cookie", [managerCookie()]);
 
       expect(spy).not.toHaveBeenCalled();
-      expect(res.status).toBe(403);
+      expect(res.status).toEqual(403);
       expect(res.body).toEqual(MANAGER_DENIED);
     });
   });
@@ -152,7 +152,7 @@ describe("/api/users routes", () => {
         .get("/api/users")
         .set("Cookie", [superAdminCookie()]);
 
-      expect(res.status).toBe(200);
+      expect(res.status).toEqual(200);
       expect(res.body).toEqual(users);
     });
 
@@ -172,7 +172,7 @@ describe("/api/users routes", () => {
         .send(body);
 
       expect(spy).toHaveBeenCalledWith(body);
-      expect(res.status).toBe(201);
+      expect(res.status).toEqual(201);
       expect(res.body).toEqual("User created successfully");
     });
 
@@ -189,7 +189,7 @@ describe("/api/users routes", () => {
         .set("Cookie", [superAdminCookie()]);
 
       expect(spy).toHaveBeenCalledWith(OTHER_USER_ID);
-      expect(res.status).toBe(200);
+      expect(res.status).toEqual(200);
       expect(res.body).toEqual({ message: "User deleted successfully" });
     });
   });
@@ -210,7 +210,7 @@ describe("/api/users routes", () => {
         .send({ firstname: "New" });
 
       expect(spy).toHaveBeenCalledWith(MANAGER_ID, { firstname: "New" });
-      expect(res.status).toBe(200);
+      expect(res.status).toEqual(200);
       expect(res.body).toEqual(updated);
     });
 
@@ -223,7 +223,7 @@ describe("/api/users routes", () => {
         .send({ firstname: "New" });
 
       expect(spy).not.toHaveBeenCalled();
-      expect(res.status).toBe(403);
+      expect(res.status).toEqual(403);
       expect(res.body).toEqual({
         message: "You are not authorized to update other users' profiles",
       });
@@ -244,7 +244,7 @@ describe("/api/users routes", () => {
         .send({ firstname: "New" });
 
       expect(spy).toHaveBeenCalledWith(OTHER_USER_ID, { firstname: "New" });
-      expect(res.status).toBe(200);
+      expect(res.status).toEqual(200);
       expect(res.body).toEqual(updated);
     });
   });

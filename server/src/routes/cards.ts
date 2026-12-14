@@ -11,6 +11,7 @@ const cardController = new CardController();
 
 cardRouter.get("/", cardController.getPaginatedCards);
 cardRouter.get("/scrapbook", cardController.getCardsForScrapbook);
+cardRouter.get("/journeys", cardController.getCardsForJourneys);
 cardRouter.get("/:id", cardController.getCardByID);
 cardRouter.post(
   "/upload-card",

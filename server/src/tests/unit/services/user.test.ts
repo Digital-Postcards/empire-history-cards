@@ -500,7 +500,7 @@ describe("UserService.createUser", () => {
 
     const stored = usersDb.find((u) => u.email === "carol@example.com");
     expect(stored.password).not.toEqual("carol-password");
-    expect(await bcrypt.compare("carol-password", stored.password)).toBe(true);
+    expect(await bcrypt.compare("carol-password", stored.password)).toEqual(true);
   });
 
   it("returns the saved user", async () => {
@@ -518,7 +518,7 @@ describe("UserService.createUser", () => {
     await userService.createUser(userData);
 
     expect(userData.password).not.toEqual("carol-password");
-    expect(await bcrypt.compare("carol-password", userData.password)).toBe(true);
+    expect(await bcrypt.compare("carol-password", userData.password)).toEqual(true);
   });
 
   it("rejects a user with no password, since the schema requires one, and stores nothing", async () => {
@@ -563,7 +563,7 @@ describe("UserService.updateUser", () => {
     await userService.updateUser(ALICE_ID, { password: "new-password" });
 
     expect(usersDb[0].password).not.toEqual("new-password");
-    expect(await bcrypt.compare("new-password", usersDb[0].password)).toBe(true);
+    expect(await bcrypt.compare("new-password", usersDb[0].password)).toEqual(true);
   });
 
   it("leaves the stored password alone when none is sent", async () => {
@@ -614,7 +614,7 @@ describe("UserService.deleteUser", () => {
   it("deletes the user found by ObjectId and returns true", async () => {
     const result = await userService.deleteUser(ALICE_ID);
 
-    expect(result).toBe(true);
+    expect(result).toEqual(true);
     expect(emailsInDb()).toEqual(["bob@example.com"]);
   });
 
@@ -623,14 +623,14 @@ describe("UserService.deleteUser", () => {
 
     const result = await userService.deleteUser("legacy-7");
 
-    expect(result).toBe(true);
+    expect(result).toEqual(true);
     expect(emailsInDb()).toEqual(["alice@example.com", "bob@example.com"]);
   });
 
   it("returns false and deletes nobody when nothing matches", async () => {
     const result = await userService.deleteUser(MISSING_ID);
 
-    expect(result).toBe(false);
+    expect(result).toEqual(false);
     expect(emailsInDb()).toEqual(["alice@example.com", "bob@example.com"]);
   });
 
@@ -639,14 +639,14 @@ describe("UserService.deleteUser", () => {
   it("deletes an arbitrary user when the id is undefined", async () => {
     const result = await userService.deleteUser(undefined as any);
 
-    expect(result).toBe(true);
+    expect(result).toEqual(true);
     expect(emailsInDb()).toEqual(["bob@example.com"]);
   });
 
   it("deletes an arbitrary user when the id is null", async () => {
     const result = await userService.deleteUser(null as any);
 
-    expect(result).toBe(true);
+    expect(result).toEqual(true);
     expect(emailsInDb()).toEqual(["bob@example.com"]);
   });
 
@@ -669,19 +669,19 @@ describe("UserService.verifyPassword", () => {
   it("returns true for the right password", async () => {
     const hash = await bcrypt.hash("right-password", 10);
 
-    expect(await userService.verifyPassword("right-password", hash)).toBe(true);
+    expect(await userService.verifyPassword("right-password", hash)).toEqual(true);
   });
 
   it("returns false for the wrong password", async () => {
     const hash = await bcrypt.hash("right-password", 10);
 
-    expect(await userService.verifyPassword("wrong-password", hash)).toBe(false);
+    expect(await userService.verifyPassword("wrong-password", hash)).toEqual(false);
   });
 
   it("returns false against a plain-text stored password, even an identical one", async () => {
     expect(
       await userService.verifyPassword("plain-password", "plain-password"),
-    ).toBe(false);
+    ).toEqual(false);
   });
 });
 
@@ -700,7 +700,7 @@ describe("UserService.migratePasswords", () => {
     const result = await userService.migratePasswords();
 
     expect(result).toEqual({ success: 1, failed: 0 });
-    expect(await bcrypt.compare("carol-plain", usersDb[2].password)).toBe(true);
+    expect(await bcrypt.compare("carol-plain", usersDb[2].password)).toEqual(true);
   });
 
   it("leaves $2b$ hashes untouched and doesn't count them", async () => {
@@ -719,7 +719,7 @@ describe("UserService.migratePasswords", () => {
     const result = await userService.migratePasswords();
 
     expect(result).toEqual({ success: 1, failed: 1 });
-    expect(await bcrypt.compare("carol-plain", usersDb[3].password)).toBe(true);
+    expect(await bcrypt.compare("carol-plain", usersDb[3].password)).toEqual(true);
   });
 
   // Only "$2b$" counts as already hashed, but "$2a$" (older bcrypt libraries)
@@ -730,12 +730,12 @@ describe("UserService.migratePasswords", () => {
       /^\$2b\$/,
       "$2a$",
     );
-    expect(await bcrypt.compare("carol-password", twoAHash)).toBe(true);
+    expect(await bcrypt.compare("carol-password", twoAHash)).toEqual(true);
     usersDb.push({ _id: "carol-id", email: "carol@example.com", password: twoAHash });
 
     const result = await userService.migratePasswords();
 
     expect(result).toEqual({ success: 1, failed: 0 });
-    expect(await bcrypt.compare("carol-password", usersDb[2].password)).toBe(false);
+    expect(await bcrypt.compare("carol-password", usersDb[2].password)).toEqual(false);
   });
 });
