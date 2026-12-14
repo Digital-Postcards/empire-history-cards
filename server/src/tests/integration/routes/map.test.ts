@@ -53,7 +53,7 @@ describe("GET /api/map/allcardswithlocation", () => {
       "/api/map/allcardswithlocation?empire=British",
     );
 
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual(cards);
   });
 
@@ -63,7 +63,7 @@ describe("GET /api/map/allcardswithlocation", () => {
     const res = await request(app).get("/api/map/allcardswithlocation");
 
     expect(spy).not.toHaveBeenCalled();
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual([]);
   });
 });
@@ -81,7 +81,7 @@ describe("GET /api/map/countries", () => {
     const res = await request(app).get("/api/map/countries?empire=American");
 
     expect(spy).toHaveBeenCalledWith("American");
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual([validCountry]);
   });
 
@@ -93,7 +93,7 @@ describe("GET /api/map/countries", () => {
     const res = await request(app).get("/api/map/countries?empire=american");
 
     expect(spy).toHaveBeenCalledWith("american");
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
   });
 
   it("treats a numeric-looking empire value as a plain string", async () => {
@@ -104,7 +104,7 @@ describe("GET /api/map/countries", () => {
     const res = await request(app).get("/api/map/countries?empire=123");
 
     expect(spy).toHaveBeenCalledWith("123");
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
   });
 
   it("reaches the service with undefined when no empire is given", async () => {
@@ -115,7 +115,7 @@ describe("GET /api/map/countries", () => {
     const res = await request(app).get("/api/map/countries");
 
     expect(spy).toHaveBeenCalledWith(undefined);
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
   });
 });
 
@@ -135,7 +135,7 @@ describe("PATCH /api/map/countries/:id", () => {
       .send({ coordinates: [344, 242] });
 
     expect(spy).toHaveBeenCalledWith("69e7b4decaadd2995940977f", [344, 242]);
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual(validCountry);
   });
 
@@ -150,7 +150,7 @@ describe("PATCH /api/map/countries/:id", () => {
       .send({ coordinates: [1, 2] });
 
     expect(spy).toHaveBeenCalledWith("000000000000000000000000", [1, 2]);
-    expect(res.status).toBe(404);
+    expect(res.status).toEqual(404);
     expect(res.body).toEqual({ message: "Country not found" });
   });
 
@@ -164,7 +164,7 @@ describe("PATCH /api/map/countries/:id", () => {
       .set("Cookie", [cookie])
       .send({ coordinates: [1, 2] });
 
-    expect(res.status).toBe(500);
+    expect(res.status).toEqual(500);
     expect(res.body).toEqual({ message: "Error updating coordinates" });
   });
 
@@ -179,7 +179,7 @@ describe("PATCH /api/map/countries/:id", () => {
       .send({});
 
     expect(spy).toHaveBeenCalledWith("abc123", undefined);
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
   });
 
   it("currently accepts a wrong-length coordinates array", async () => {
@@ -193,7 +193,7 @@ describe("PATCH /api/map/countries/:id", () => {
       .send({ coordinates: [1, 2, 3] });
 
     expect(spy).toHaveBeenCalledWith("abc123", [1, 2, 3]);
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
   });
 
   it("currently accepts non-numeric coordinates", async () => {
@@ -207,7 +207,7 @@ describe("PATCH /api/map/countries/:id", () => {
       .send({ coordinates: ["a", "b"] });
 
     expect(spy).toHaveBeenCalledWith("abc123", ["a", "b"]);
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
   });
 
   it("passes a 25-character (too long) id straight through with no length validation", async () => {
@@ -221,7 +221,7 @@ describe("PATCH /api/map/countries/:id", () => {
       .send({ coordinates: [1, 2] });
 
     expect(spy).toHaveBeenCalledWith("69e7b4decaadd2995940977f0", [1, 2]);
-    expect(res.status).toBe(404);
+    expect(res.status).toEqual(404);
   });
 
   it("returns 401 with no cookie and never touches the service", async () => {
@@ -232,6 +232,6 @@ describe("PATCH /api/map/countries/:id", () => {
       .send({ coordinates: [0, 0] });
 
     expect(spy).not.toHaveBeenCalled();
-    expect(res.status).toBe(401);
+    expect(res.status).toEqual(401);
   });
 });

@@ -123,7 +123,7 @@ describe("AuthenticationController.authenticateCredentials", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toEqual(400);
       expect(res.body).toEqual({
         status: 400,
         message: "Email and password are required",
@@ -140,7 +140,7 @@ describe("AuthenticationController.authenticateCredentials", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toEqual(400);
       expect(res.cookies).toEqual({});
     });
 
@@ -149,7 +149,7 @@ describe("AuthenticationController.authenticateCredentials", () => {
 
       await controller.authenticateCredentials(loginReq({}), res, jest.fn());
 
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toEqual(400);
     });
   });
 
@@ -163,7 +163,7 @@ describe("AuthenticationController.authenticateCredentials", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(401);
+      expect(res.statusCode).toEqual(401);
       expect(res.body).toEqual({
         status: 401,
         message: "Invalid username or password",
@@ -180,7 +180,7 @@ describe("AuthenticationController.authenticateCredentials", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(401);
+      expect(res.statusCode).toEqual(401);
       expect(res.body).toEqual({
         status: 401,
         message: "Invalid username or password",
@@ -197,7 +197,7 @@ describe("AuthenticationController.authenticateCredentials", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual({
         status: 200,
         message: "Logged In Successfully",
@@ -242,8 +242,8 @@ describe("AuthenticationController.authenticateCredentials", () => {
       );
 
       const { options } = res.cookies.access_token;
-      expect(options.httpOnly).toBe(true);
-      expect(options.secure).toBe(true); // NODE_ENV is "test" under jest
+      expect(options.httpOnly).toEqual(true);
+      expect(options.secure).toEqual(true); // NODE_ENV is "test" under jest
     });
 
     it("does not leak the password in the response body", async () => {
@@ -301,12 +301,12 @@ describe("AuthenticationController.authenticateCredentials", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(200);
-      expect(usersDb[1].password.startsWith("$2b$")).toBe(true);
+      expect(res.statusCode).toEqual(200);
+      expect(usersDb[1].password.startsWith("$2b$")).toEqual(true);
       // and the new hash really matches the password they typed
       await expect(
         bcrypt.compare("plaintextpw", usersDb[1].password),
-      ).resolves.toBe(true);
+      ).resolves.toEqual(true);
     });
 
     it("rejects a wrong password and leaves the stored one untouched", async () => {
@@ -318,7 +318,7 @@ describe("AuthenticationController.authenticateCredentials", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(401);
+      expect(res.statusCode).toEqual(401);
       expect(usersDb[1].password).toEqual("plaintextpw");
       expect(res.cookies).toEqual({});
     });
@@ -338,7 +338,7 @@ describe("AuthenticationController.authenticateCredentials", () => {
       jest.fn(),
     );
 
-    expect(res.statusCode).toBe(500);
+    expect(res.statusCode).toEqual(500);
     expect(res.body).toEqual({
       status: 500,
       message: "Internal Server Error",
@@ -363,7 +363,7 @@ describe("AuthenticationController.logout", () => {
 
     await controller.logout({} as Request, res, jest.fn());
 
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toEqual(200);
     expect(res.body).toEqual({
       status: 200,
       message: "Successfully logged out",

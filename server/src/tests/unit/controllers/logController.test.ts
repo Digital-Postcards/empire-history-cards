@@ -98,7 +98,7 @@ describe("LogController", () => {
 
       controller.getAllLogs({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual(logsDb);
     });
 
@@ -108,7 +108,7 @@ describe("LogController", () => {
 
       controller.getAllLogs({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual([]);
     });
 
@@ -120,7 +120,7 @@ describe("LogController", () => {
 
       controller.getAllLogs({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({ message: "log file unreadable" });
     });
   });
@@ -132,7 +132,7 @@ describe("LogController", () => {
 
       controller.exportLogs({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(404);
+      expect(res.statusCode).toEqual(404);
       expect(res.body).toEqual({ message: "No logs available to export" });
       expect(res.headers).toEqual({});
     });
@@ -142,7 +142,7 @@ describe("LogController", () => {
 
       controller.exportLogs({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
 
       const lines = (res.body as string).split("\n");
       expect(lines).toHaveLength(3); // header + 2 logs
@@ -181,7 +181,7 @@ describe("LogController", () => {
 
       controller.exportLogs({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({ message: "log file unreadable" });
     });
   });
@@ -193,7 +193,7 @@ describe("LogController", () => {
 
       controller.getCurlCommand(req, res, jest.fn());
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual({
         curlCommand: "curl -X GET http://localhost:3002/api/cards",
       });
@@ -205,7 +205,7 @@ describe("LogController", () => {
 
       controller.getCurlCommand(req, res, jest.fn());
 
-      expect(res.statusCode).toBe(404);
+      expect(res.statusCode).toEqual(404);
       expect(res.body).toEqual({ message: "Log entry not found" });
     });
 
@@ -218,7 +218,7 @@ describe("LogController", () => {
 
       controller.getCurlCommand(req, res, jest.fn());
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({ message: "log file unreadable" });
     });
   });
@@ -229,7 +229,7 @@ describe("LogController", () => {
 
       controller.clearAllLogs({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual({
         message: "All logs have been cleared successfully",
       });
@@ -244,7 +244,7 @@ describe("LogController", () => {
 
       controller.clearAllLogs({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({ message: "log file locked" });
       expect(logsDb).toHaveLength(2); // nothing was cleared
     });

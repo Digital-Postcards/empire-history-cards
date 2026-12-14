@@ -41,19 +41,19 @@ describe("TB2-S1: token still works after logout", () => {
       .get("/api/authentication/is_authenticated")
       .set("Cookie", [cookie]);
 
-    expect(before.status).toBe(200);
+    expect(before.status).toEqual(200);
 
     const logoutRes = await request(app)
       .get("/api/authentication/logout")
       .set("Cookie", [cookie]);
 
-    expect(logoutRes.status).toBe(200);
+    expect(logoutRes.status).toEqual(200);
 
     const after = await request(app)
       .get("/api/authentication/is_authenticated")
       .set("Cookie", [cookie]);
 
-    expect(after.status).toBe(401);
+    expect(after.status).toEqual(401);
   });
 });
 
@@ -70,7 +70,7 @@ describe("TB2-S1: login token lifetime", () => {
       setCookie.match(/Expires=([^;]+)/)[1],
     ).getTime();
 
-    expect(exp - iat).toBe(60 * 60);
+    expect(exp - iat).toEqual(60 * 60);
     expect(cookieExpires - Date.now()).toBeLessThanOrEqual(60 * 60 * 1000);
     expect(cookieExpires - Date.now()).toBeGreaterThan(59 * 60 * 1000);
   });
@@ -94,6 +94,6 @@ describe("TB1-S1: password brute force on login", () => {
       .post(LOGIN)
       .send({ email: "alice@example.com", password: "hello1234" });
 
-    expect(res.status).toBe(429);
+    expect(res.status).toEqual(429);
   });
 });

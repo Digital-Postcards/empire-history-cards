@@ -88,21 +88,21 @@ describe("TB3-T1: backend password rules, 8-12 characters with a letter and a nu
     it.each([1, 7, 13])("rejects a password of %i characters", async (n) => {
       const res = await createWith(ofLength(n));
 
-      expect(res.status).toBe(400);
+      expect(res.status).toEqual(400);
       expect(UserModel.saved).toHaveLength(0);
     });
 
     it.each([8, 12])("accepts a password of %i characters", async (n) => {
       const res = await createWith(ofLength(n));
 
-      expect(res.status).toBe(201);
+      expect(res.status).toEqual(201);
       expect(UserModel.saved).toHaveLength(1);
     });
 
     it.each(wrongMix)("rejects %s", async (_, password) => {
       const res = await createWith(password);
 
-      expect(res.status).toBe(400);
+      expect(res.status).toEqual(400);
       expect(UserModel.saved).toHaveLength(0);
     });
   });
@@ -119,8 +119,8 @@ describe("TB3-T1: backend password rules, 8-12 characters with a letter and a nu
       async (n) => {
         const res = await changeTo(ofLength(n));
 
-        expect(res.status).toBe(400);
-        expect(UserModel.admin.password).toBe(STORED_HASH);
+        expect(res.status).toEqual(400);
+        expect(UserModel.admin.password).toEqual(STORED_HASH);
       },
     );
 
@@ -129,16 +129,16 @@ describe("TB3-T1: backend password rules, 8-12 characters with a letter and a nu
       async (n) => {
         const res = await changeTo(ofLength(n));
 
-        expect(res.status).toBe(200);
-        expect(UserModel.admin.password).not.toBe(STORED_HASH);
+        expect(res.status).toEqual(200);
+        expect(UserModel.admin.password).not.toEqual(STORED_HASH);
       },
     );
 
     it.each(wrongMix)("rejects changing to %s", async (_, password) => {
       const res = await changeTo(password);
 
-      expect(res.status).toBe(400);
-      expect(UserModel.admin.password).toBe(STORED_HASH);
+      expect(res.status).toEqual(400);
+      expect(UserModel.admin.password).toEqual(STORED_HASH);
     });
   });
 });

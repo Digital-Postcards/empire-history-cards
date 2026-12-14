@@ -79,9 +79,11 @@ const BaseSingleLayout = (props: SingleLayoutProps) => {
                     </div>
                 </>
             )}
-            <div className={`relative z-10 ${props?.withCardsHeader && "pt-[45vh]"}`}>
+            {/* Without the header the page is exactly one screen tall at minimum: the
+                content fills whatever the navigation bar leaves, so short pages don't scroll */}
+            <div className={`relative z-10 ${props?.withCardsHeader ? "pt-[45vh]" : "flex flex-col min-h-screen"}`}>
                 <StickyNavTabs />
-                <div className="bg-background min-h-screen">
+                <div className={`bg-background ${props?.withCardsHeader ? "min-h-screen" : "relative flex-1"}`}>
                     {/* each separate page goes here */}
                     <Outlet />
                 </div>

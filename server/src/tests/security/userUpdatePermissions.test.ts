@@ -94,7 +94,7 @@ beforeEach(() => {
 
 // allowed: 200 and the change is saved
 function expectSaved(res: any, id: string, body: any) {
-  expect(res.status).toBe(200);
+  expect(res.status).toEqual(200);
   for (const [field, value] of Object.entries(body)) {
     if (field === "password") expect(UserModel.stored(id).password).not.toMatch(/^stored-hash/);
     else expect(UserModel.stored(id)[field]).toEqual(value);
@@ -106,7 +106,7 @@ async function expectRefused(send: () => Promise<any>, id: string) {
   const before = { ...UserModel.stored(id) };
   const res = await send();
 
-  expect(res.status).toBe(403);
+  expect(res.status).toEqual(403);
   expect(UserModel.stored(id)).toEqual(before);
 }
 
@@ -172,7 +172,7 @@ describe("E3 (#45/#46) and E4: PATCH /api/users/:id as a super admin", () => {
     const before = { ...UserModel.stored(OTHER_ID) };
     const res = await update("super_admin", OTHER_ID, { role: "owner" });
 
-    expect(res.status).toBe(400);
+    expect(res.status).toEqual(400);
     expect(UserModel.stored(OTHER_ID)).toEqual(before);
   });
 

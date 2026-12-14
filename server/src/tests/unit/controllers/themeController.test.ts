@@ -31,7 +31,7 @@ describe("ThemeController.getAllThemes", () => {
 
     await controller.getAllThemes(req, res, jest.fn());
 
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toEqual(200);
     expect(res.body).toEqual(themes);
   });
 
@@ -45,7 +45,7 @@ describe("ThemeController.getAllThemes", () => {
 
     await controller.getAllThemes(req, res, jest.fn());
 
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toEqual(400);
     expect(res.body).toEqual({ message: "boom" });
   });
 });

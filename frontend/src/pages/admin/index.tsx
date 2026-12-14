@@ -8,6 +8,7 @@ import {
     SettingsPage,
     LogsDashboard,
     AdminMap,
+    AdminJourneyMap,
 } from "./admin-pages";
 import AdminMain from "./main";
 import UnauthorizedAccess from "./unauthorized-access";
@@ -65,6 +66,14 @@ function AdminPortal() {
                         element={
                             <RouteGuard roles={[UserRole.SUPER_ADMIN, UserRole.MANAGER]}>
                                 <AdminMap /> {/* new component */}
+                            </RouteGuard>
+                        }
+                    />
+                    <Route
+                        path="journeys"
+                        element={
+                            <RouteGuard roles={[UserRole.SUPER_ADMIN, UserRole.MANAGER]}>
+                                <AdminJourneyMap />
                             </RouteGuard>
                         }
                     />

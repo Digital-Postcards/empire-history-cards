@@ -107,7 +107,7 @@ describe("UserController", () => {
 
       await controller.getAllUsers({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual(usersDb);
     });
 
@@ -119,7 +119,7 @@ describe("UserController", () => {
 
       await controller.getAllUsers({} as Request, res, jest.fn());
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({
         message: "Error fetching users",
         details: "db down",
@@ -136,7 +136,7 @@ describe("UserController", () => {
 
       await controller.createUser(req, res, jest.fn());
 
-      expect(res.statusCode).toBe(201);
+      expect(res.statusCode).toEqual(201);
       expect(res.body).toEqual("User created successfully");
       expect(usersDb.map((u) => u.email)).toEqual([
         "alice@example.com",
@@ -154,7 +154,7 @@ describe("UserController", () => {
 
       await controller.createUser(req, res, jest.fn());
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({
         message: "Error creating user",
         details: "duplicate key",
@@ -191,7 +191,7 @@ describe("UserController", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(403);
+      expect(res.statusCode).toEqual(403);
       expect(res.body).toEqual({ message: "You are not allowed to change: role" });
       expect(usersDb[0].role).toEqual(UserRole.MANAGER);
     });
@@ -210,7 +210,7 @@ describe("UserController", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(usersDb[0].firstname).toEqual("Alicia");
     });
 
@@ -228,7 +228,7 @@ describe("UserController", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(usersDb[0].firstname).toEqual("Renamed");
     });
 
@@ -246,7 +246,7 @@ describe("UserController", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(403);
+      expect(res.statusCode).toEqual(403);
       expect(res.body).toEqual({ message: "You are not allowed to change: email" });
       expect(usersDb[0].email).toEqual("alice@example.com");
     });
@@ -265,7 +265,7 @@ describe("UserController", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(usersDb[0].firstname).toEqual("Alicia");
     });
 
@@ -283,7 +283,7 @@ describe("UserController", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(403);
+      expect(res.statusCode).toEqual(403);
       expect(res.body).toEqual({ message: "You are not allowed to change: email" });
       expect(usersDb[0].email).toEqual("alice@example.com");
     });
@@ -302,7 +302,7 @@ describe("UserController", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(404);
+      expect(res.statusCode).toEqual(404);
       expect(res.body).toEqual({ message: "User not found" });
     });
 
@@ -322,7 +322,7 @@ describe("UserController", () => {
         jest.fn(),
       );
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({
         message: "Error updating user",
         details: "db down",
@@ -337,7 +337,7 @@ describe("UserController", () => {
 
       await controller.deleteUser(req, res, jest.fn());
 
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toEqual(200);
       expect(res.body).toEqual({ message: "User deleted successfully" });
       expect(usersDb.map((u) => u._id)).toEqual([BOB_ID]);
     });
@@ -348,7 +348,7 @@ describe("UserController", () => {
 
       await controller.deleteUser(req, res, jest.fn());
 
-      expect(res.statusCode).toBe(404);
+      expect(res.statusCode).toEqual(404);
       expect(res.body).toEqual({ message: "User not found" });
       expect(usersDb).toHaveLength(2);
     });
@@ -362,7 +362,7 @@ describe("UserController", () => {
 
       await controller.deleteUser(req, res, jest.fn());
 
-      expect(res.statusCode).toBe(500);
+      expect(res.statusCode).toEqual(500);
       expect(res.body).toEqual({
         message: "Error deleting user",
         details: "db down",

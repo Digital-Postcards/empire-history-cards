@@ -32,7 +32,7 @@ describe("GET /api/images/:id", () => {
 
     const res = await request(app).get(`/api/images/${fakeImage._id}`);
 
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual(fakeImage);
   });
 
@@ -41,7 +41,7 @@ describe("GET /api/images/:id", () => {
 
     const res = await request(app).get("/api/images/doesnotexist");
 
-    expect(res.status).toBe(404);
+    expect(res.status).toEqual(404);
   });
 });
 
@@ -56,7 +56,7 @@ describe("PATCH /api/images/:id/orientation", () => {
       .send({ orientation: 3 });
 
     // expect(ImageModel.findByIdAndUpdate).not.toHaveBeenCalled();
-    expect(res.status).toBe(401);
+    expect(res.status).toEqual(401);
   });
 
   it("returns 400 when orientation is missing, even with a valid token", async () => {
@@ -67,7 +67,7 @@ describe("PATCH /api/images/:id/orientation", () => {
       .set("Cookie", [authCookie(token)])
       .send({});
 
-    expect(res.status).toBe(400);
+    expect(res.status).toEqual(400);
   });
 
   it("does NOT 400 when orientation is 0, with a valid token", async () => {
@@ -80,7 +80,7 @@ describe("PATCH /api/images/:id/orientation", () => {
       .set("Cookie", [authCookie(token)])
       .send({ orientation: 0 });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual(updated);
   });
 
@@ -94,7 +94,7 @@ describe("PATCH /api/images/:id/orientation", () => {
       .set("Cookie", [authCookie(token)])
       .send({ orientation: 3 });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual(updated);
   });
 });

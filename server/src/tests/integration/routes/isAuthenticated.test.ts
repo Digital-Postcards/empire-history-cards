@@ -24,7 +24,7 @@ describe("GET /api/authentication/is_authenticated", () => {
     const res = await request(app).get("/api/authentication/is_authenticated");
 
     expect(spy).not.toHaveBeenCalled();
-    expect(res.status).toBe(401);
+    expect(res.status).toEqual(401);
   });
 
   it("returns 401 when the token is invalid", async () => {
@@ -35,7 +35,7 @@ describe("GET /api/authentication/is_authenticated", () => {
       .set("Cookie", [authCookie("not-a-real-token")]);
 
     expect(spy).not.toHaveBeenCalled();
-    expect(res.status).toBe(401);
+    expect(res.status).toEqual(401);
   });
 
   it("returns 200 with user details when the token is valid and the user is found", async () => {
@@ -56,7 +56,7 @@ describe("GET /api/authentication/is_authenticated", () => {
       .get("/api/authentication/is_authenticated")
       .set("Cookie", [authCookie(token)]);
 
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual({
       isAuthenticated: true,
       user: {
@@ -78,7 +78,7 @@ describe("GET /api/authentication/is_authenticated", () => {
       .get("/api/authentication/is_authenticated")
       .set("Cookie", [authCookie(token)]);
 
-    expect(res.status).toBe(200);
+    expect(res.status).toEqual(200);
     expect(res.body).toEqual({ isAuthenticated: true });
   });
 
@@ -92,7 +92,7 @@ describe("GET /api/authentication/is_authenticated", () => {
       .get("/api/authentication/is_authenticated")
       .set("Cookie", [authCookie(token)]);
 
-    expect(res.status).toBe(500);
+    expect(res.status).toEqual(500);
     expect(res.body).toEqual({ message: "db down" });
   });
 });

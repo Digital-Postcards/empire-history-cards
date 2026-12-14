@@ -1,25 +1,25 @@
-import CardModel from "../models/card";
-import ImageModel from "../models/image";
+import CardModel, { ICard } from "../models/card";
+import ImageModel, { IImage } from "../models/image";
 import TagModel from "../models/tag";
+import { DocumentType, isDocumentArray } from "@typegoose/typegoose";
 
+interface CardFilters {
+  type?: string;
+  year?: string;
+  withTags?: string | string[];
+  isInScrapbook?: string | boolean;
+  originalLocation?: string;
+  hasJourney?: string;
+  isPopulate?: boolean;
+}
 // Which fields mongo should return, e.g. { _id: true, item: true } or { _id: 1 }.
 type Projection = Record<string, boolean | 0 | 1>;
-
-// Front images are the ones whose filename ends in 'A' -- 1000A.jpeg is the
-// front of card 1000, 1000B.jpeg the back.
-function pickFrontImages(imageLinks: any) {
-  return (
-    imageLinks?.filter((image: any) => {
-      const link = image.link || "";
-      return /\/[^\/]*A\.(jpe?g|png)$/i.test(link);
-    }) || []
-  );
-}
-
-// The trimmed down card the scrapbook page renders: a description preview and
-// one front image.
-function toScrapbookCard(card: any) {
-  const frontImages = pickFrontImages(card?.imageLinks);
+function toScrapbookCard(card: DocumentType<ICard>) {
+  const images = isDocumentArray(card.imageLinks) ? card.imageLinks : [];
+  const frontImages =
+    images.filter((image) =>
+      /\/[^\/]*A\.(jpe?g|png)$/i.test(image.link || ""),
+    ) || [];
   return {
     _id: card?._id,
     item: card?.item,
@@ -31,20 +31,16 @@ function toScrapbookCard(card: any) {
   };
 }
 
-// The full card, with populated themes flattened back down to plain names.
-function toCardDto(card: any) {
-  return {
-    ...card?._doc,
-    themes: card?._doc?.themes?.map((item: any) => item?.name) || [],
-  };
-}
-
 export default class CardService {
-  public async getCardsByFilter(query: any, projection?: Projection) {
+  public async getCardsByFilter(query: CardFilters, projection?: Projection) {
     const { isPopulate = true } = query;
     const _query = await this.buildCardFilter(query);
     const cards = await this.findCards(_query, projection, isPopulate);
-    return cards.map(toCardDto);
+    // The full card, with populated themes flattened back down to plain names.
+    return cards.map((card: any) => ({
+      ...card?._doc,
+      themes: card?._doc?.themes?.map((item: any) => item?.name) || [],
+    }));
   }
 
   public async getScrapbookCards(projection: Projection) {
@@ -53,24 +49,38 @@ export default class CardService {
     return cards.map(toScrapbookCard);
   }
 
+  // Cards of any type with just their journey fields, in card number order.
+  // Takes the same filters as getCardsByFilter, plus hasJourney for the public map.
+  public async getJourneyCards(filters: CardFilters, projection: Projection) {
+    const _query = await this.buildCardFilter(filters);
+    const cards = await this.findCards(_query, projection, true);
+    return cards.sort((a, b) => a.number - b.number);
+  }
+
   // Turns the query string filters into a single mongo filter object.
   private async buildCardFilter(filters: any) {
-    const { type, year, withTags, isInScrapbook, originalLocation } = filters;
+    const {
+      type,
+      year,
+      withTags,
+      isInScrapbook,
+      originalLocation,
+      hasJourney,
+    } = filters;
     const _query: any = {};
 
     if (type) _query.item = type;
     if (year) _query.date = { $regex: year };
     if (isInScrapbook) _query.isInScrapbook = isInScrapbook;
     if (originalLocation) _query.originalLocation = originalLocation;
+    if (hasJourney === "true") _query["journey.start"] = { $exists: true };
     if (withTags) {
-      // cards store theme ids, so the names have to be looked up first
       _query.themes = { $all: await this.resolveThemeIds(withTags) };
     }
 
     return _query;
   }
 
-  // Theme names off the query string  the tag ids that cards actually store.
   private async resolveThemeIds(withTags: string | string[]) {
     const themeNames = Array.isArray(withTags) ? withTags : [withTags];
     const themeNamesDecoded = themeNames.map((name) =>

@@ -8,6 +8,7 @@ export class CardController {
     this.getPaginatedCards = this.getPaginatedCards.bind(this);
     this.getCardByID = this.getCardByID.bind(this);
     this.getCardsForScrapbook = this.getCardsForScrapbook.bind(this);
+    this.getCardsForJourneys = this.getCardsForJourneys.bind(this);
     this.uploadCard = this.uploadCard.bind(this);
     this.updateCard = this.updateCard.bind(this);
     this.deleteCard = this.deleteCard.bind(this);
@@ -40,6 +41,22 @@ export class CardController {
         description: true,
         imageLinks: true,
         themes: true,
+      });
+      res.status(200).json(cards);
+    } catch (error) {
+      res.status(400).json({ message: (error as Error).message });
+    }
+  }
+
+  async getCardsForJourneys(req: Request, res: Response) {
+    try {
+      const cards = await this.cardService.getJourneyCards(req.query, {
+        _id: true,
+        number: true,
+        item: true,
+        imageLinks: true,
+        journey: true,
+        isLocal: true,
       });
       res.status(200).json(cards);
     } catch (error) {
@@ -103,7 +120,13 @@ export class CardController {
     try {
       const cardId = req.params.id;
       const updateData = req.body;
-      
+
+      // A journey is optional, but when one is sent it needs both ends
+      if (updateData.journey && (!updateData.journey.start || !updateData.journey.end)) {
+        res.status(400).json({ message: "Journey needs a start and an end" });
+        return;
+      }
+
       const updatedCard = await this.cardService.updateCard(cardId, updateData);
       
       if (!updatedCard) {
