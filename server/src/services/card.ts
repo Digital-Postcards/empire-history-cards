@@ -1,23 +1,12 @@
-import CardModel, { ICard } from "../models/card";
-import ImageModel, { IImage } from "../models/image";
+import CardModel from "../models/card";
+import ImageModel from "../models/image";
 import TagModel from "../models/tag";
-import { DocumentType, isDocumentArray } from "@typegoose/typegoose";
 
-interface CardFilters {
-  type?: string;
-  year?: string;
-  withTags?: string | string[];
-  isInScrapbook?: string | boolean;
-  originalLocation?: string;
-  hasJourney?: string;
-  isPopulate?: boolean;
-}
 // Which fields mongo should return, e.g. { _id: true, item: true } or { _id: 1 }.
 type Projection = Record<string, boolean | 0 | 1>;
-function toScrapbookCard(card: DocumentType<ICard>) {
-  const images = isDocumentArray(card.imageLinks) ? card.imageLinks : [];
+function toScrapbookCard(card: any) {
   const frontImages =
-    images.filter((image) =>
+    card?.imageLinks?.filter((image: any) =>
       /\/[^\/]*A\.(jpe?g|png)$/i.test(image.link || ""),
     ) || [];
   return {
@@ -32,7 +21,7 @@ function toScrapbookCard(card: DocumentType<ICard>) {
 }
 
 export default class CardService {
-  public async getCardsByFilter(query: CardFilters, projection?: Projection) {
+  public async getCardsByFilter(query: any, projection?: Projection) {
     const { isPopulate = true } = query;
     const _query = await this.buildCardFilter(query);
     const cards = await this.findCards(_query, projection, isPopulate);
@@ -51,10 +40,10 @@ export default class CardService {
 
   // Cards of any type with just their journey fields, in card number order.
   // Takes the same filters as getCardsByFilter, plus hasJourney for the public map.
-  public async getJourneyCards(filters: CardFilters, projection: Projection) {
+  public async getJourneyCards(filters: any, projection: Projection) {
     const _query = await this.buildCardFilter(filters);
     const cards = await this.findCards(_query, projection, true);
-    return cards.sort((a, b) => a.number - b.number);
+    return cards.sort((a: any, b: any) => a.number - b.number);
   }
 
   // Turns the query string filters into a single mongo filter object.
