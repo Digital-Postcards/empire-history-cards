@@ -57,6 +57,7 @@ export async function getAvailableEmpires(page: Page): Promise<string[]> {
  *                                        - AC5: Back to Empires button visible
  */
 export async function selectEmpireAndVerify(page: Page, empire: string): Promise<void> {
+    await page.locator('[data-testid="map-view-select"]').selectOption("empire");
     await page.locator('[data-testid="empire-select"]').selectOption(empire);
 
     // AC3 - empire selector fades out signalling transition to sidebar view
