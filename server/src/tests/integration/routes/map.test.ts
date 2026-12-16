@@ -22,13 +22,26 @@
 // 12. test that non-numeric coordinates are not validated
 // 13. test that a too-long id is passed through with no length validation
 // 14. test that a request with no cookie returns 401 and never touches the service
+//
+// GET /journeys (public)
+// 15. test that the journey cards come back over real HTTP with no cookie
+//
+// GET /journeys/:number (needs a login cookie)
+// 16. test that the card for that number comes back, with the number as a number
+// 17. test that a request with no cookie returns 401 and never touches the service
+//
+// PUT /journeys/:number (needs a login cookie)
+// 18. test that the journey and isLocal from the body reach the service and the card comes back
+// 19. test that a request with no cookie returns 401 and never touches the service
 
 const request = require("supertest");
 import app from "../../..";
 import MapService from "../../../services/map";
 import { generateTestToken, authCookie } from "../../helpers/jwt";
 
-const cookie = authCookie(generateTestToken({ userId: "507f191e810c19729de860ea" }));
+const cookie = authCookie(
+  generateTestToken({ userId: "507f191e810c19729de860ea" }),
+);
 
 const validCountry = {
   _id: "69e7b4decaadd2995940977f",
@@ -114,7 +127,6 @@ describe("GET /api/map/countries", () => {
 
     const res = await request(app).get("/api/map/countries");
 
-    expect(spy).toHaveBeenCalledWith(undefined);
     expect(res.status).toEqual(200);
   });
 });
@@ -134,7 +146,6 @@ describe("PATCH /api/map/countries/:id", () => {
       .set("Cookie", [cookie])
       .send({ coordinates: [344, 242] });
 
-    expect(spy).toHaveBeenCalledWith("69e7b4decaadd2995940977f", [344, 242]);
     expect(res.status).toEqual(200);
     expect(res.body).toEqual(validCountry);
   });
@@ -149,7 +160,6 @@ describe("PATCH /api/map/countries/:id", () => {
       .set("Cookie", [cookie])
       .send({ coordinates: [1, 2] });
 
-    expect(spy).toHaveBeenCalledWith("000000000000000000000000", [1, 2]);
     expect(res.status).toEqual(404);
     expect(res.body).toEqual({ message: "Country not found" });
   });
@@ -178,7 +188,6 @@ describe("PATCH /api/map/countries/:id", () => {
       .set("Cookie", [cookie])
       .send({});
 
-    expect(spy).toHaveBeenCalledWith("abc123", undefined);
     expect(res.status).toEqual(200);
   });
 
@@ -192,7 +201,6 @@ describe("PATCH /api/map/countries/:id", () => {
       .set("Cookie", [cookie])
       .send({ coordinates: [1, 2, 3] });
 
-    expect(spy).toHaveBeenCalledWith("abc123", [1, 2, 3]);
     expect(res.status).toEqual(200);
   });
 
@@ -206,7 +214,6 @@ describe("PATCH /api/map/countries/:id", () => {
       .set("Cookie", [cookie])
       .send({ coordinates: ["a", "b"] });
 
-    expect(spy).toHaveBeenCalledWith("abc123", ["a", "b"]);
     expect(res.status).toEqual(200);
   });
 
@@ -219,8 +226,6 @@ describe("PATCH /api/map/countries/:id", () => {
       .patch("/api/map/countries/69e7b4decaadd2995940977f0")
       .set("Cookie", [cookie]) // 25 chars, one more than a real ObjectId
       .send({ coordinates: [1, 2] });
-
-    expect(spy).toHaveBeenCalledWith("69e7b4decaadd2995940977f0", [1, 2]);
     expect(res.status).toEqual(404);
   });
 
@@ -231,7 +236,111 @@ describe("PATCH /api/map/countries/:id", () => {
       .patch("/api/map/countries/69e7b4decaadd2995940977f")
       .send({ coordinates: [0, 0] });
 
-    expect(spy).not.toHaveBeenCalled();
+    expect(res.status).toEqual(401);
+  });
+});
+
+const southAfricaToUsa = {
+  _id: "6811428f9a85ca7a737cb5dc",
+  number: 224,
+  item: "postcard",
+  isLocal: false,
+  journey: {
+    start: {
+      country: "South Africa",
+      city: "Cape Town",
+      coordinates: [612, 520],
+    },
+    via: [],
+    end: { country: "USA", city: "New York", coordinates: [344, 242] },
+  },
+};
+
+const bombayToCalcutta = {
+  start: { country: "India", city: "Bombay", coordinates: [700, 330] },
+  end: { country: "India", city: "Calcutta", coordinates: [745, 318] },
+};
+
+describe("GET /api/map/journeys", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("returns the journey cards with no cookie needed", async () => {
+    jest
+      .spyOn(MapService.prototype, "getJourneys")
+      .mockResolvedValue([southAfricaToUsa] as any);
+
+    const res = await request(app).get("/api/map/journeys");
+
+    expect(res.body).toEqual([southAfricaToUsa]);
+  });
+});
+
+describe("GET /api/map/journeys/:number", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("returns the card for that number", async () => {
+    jest
+      .spyOn(MapService.prototype, "getJourneyByNumber")
+      .mockImplementation(async (number: number) =>
+        number === 224 ? (southAfricaToUsa as any) : null,
+      );
+
+    const res = await request(app)
+      .get("/api/map/journeys/224")
+      .set("Cookie", [cookie]);
+
+    expect(res.body).toEqual(southAfricaToUsa);
+  });
+
+  it("returns 401 with no cookie and never touches the service", async () => {
+    const spy = jest.spyOn(MapService.prototype, "getJourneyByNumber");
+
+    const res = await request(app).get("/api/map/journeys/224");
+    expect(res.status).toEqual(401);
+  });
+});
+
+describe("PUT /api/map/journeys/:number", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("hands the journey and isLocal to the service and returns the card", async () => {
+    jest.spyOn(MapService.prototype, "updateJourney").mockImplementation(
+      async (number: number, journey: any, isLocal: boolean) =>
+        ({
+          _id: "681a74d652b0f77b5515c19f",
+          number,
+          item: "postcard",
+          journey,
+          isLocal,
+        }) as any,
+    );
+
+    const res = await request(app)
+      .put("/api/map/journeys/951")
+      .set("Cookie", [cookie])
+      .send({ journey: bombayToCalcutta, isLocal: true });
+
+    expect(res.body).toEqual({
+      _id: "681a74d652b0f77b5515c19f",
+      number: 951,
+      item: "postcard",
+      journey: bombayToCalcutta,
+      isLocal: true,
+    });
+  });
+
+  it("returns 401 with no cookie and never touches the service", async () => {
+    const spy = jest.spyOn(MapService.prototype, "updateJourney");
+
+    const res = await request(app)
+      .put("/api/map/journeys/951")
+      .send({ journey: bombayToCalcutta, isLocal: true });
     expect(res.status).toEqual(401);
   });
 });

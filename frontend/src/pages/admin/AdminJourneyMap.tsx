@@ -113,8 +113,7 @@ const StopFields = ({ label, color, stop, countryOptions, onChange, countryDisab
 
 const AdminJourneyMap = () => {
     const [countryOptions, setCountryOptions] = useState<string[]>([]);
-    const [cards, setCards] = useState<JourneyCard[]>([]);
-    const [isLoadingCards, setIsLoadingCards] = useState(true);
+    const [isSearching, setIsSearching] = useState(false);
     const [searchNumber, setSearchNumber] = useState("");
     const [searchError, setSearchError] = useState<string | null>(null);
     const [card, setCard] = useState<JourneyCard | null>(null);
@@ -137,25 +136,6 @@ const AdminJourneyMap = () => {
         getCountries();
     }, []);
 
-    // Every card with just its journey fields, loaded once and searched in the browser
-    useEffect(() => {
-        const getCards = async () => {
-            try {
-                const res = await fetch(`${process.env.REACT_APP_SERVER_URL}/api/cards/journeys`);
-                if (!res.ok) {
-                    throw new Error(`Fetching cards failed with ${res.status}`);
-                }
-                setCards(await res.json());
-            } catch (error) {
-                console.error("Failed to fetch cards:", error);
-                setSearchError("Could not load cards, please refresh the page");
-            } finally {
-                setIsLoadingCards(false);
-            }
-        };
-        getCards();
-    }, []);
-
     const loadJourney = (journey: JourneyCard) => {
         setCard(journey);
         setStart(toFormStop(journey.journey?.start));
@@ -166,7 +146,8 @@ const AdminJourneyMap = () => {
         setSaveError(null);
     };
 
-    const handleSearch = (e: FormEvent) => {
+    // Looks the card up on the server by its card number
+    const handleSearch = async (e: FormEvent) => {
         e.preventDefault();
         const number = searchNumber.trim();
         if (!/^\d+$/.test(number)) {
@@ -174,13 +155,26 @@ const AdminJourneyMap = () => {
             return;
         }
 
-        const found = cards.find((c) => c.number === Number(number));
-        if (!found) {
-            setSearchError(`No card with number ${number}`);
-            return;
+        setIsSearching(true);
+        try {
+            const res = await fetch(`${process.env.REACT_APP_SERVER_URL}/api/map/journeys/${number}`, {
+                credentials: "include",
+            });
+            if (res.status === 404) {
+                setSearchError(`No card with number ${number}`);
+                return;
+            }
+            if (!res.ok) {
+                throw new Error(`Searching failed with ${res.status}`);
+            }
+            setSearchError(null);
+            loadJourney(await res.json());
+        } catch (error) {
+            console.error("Failed to search for card:", error);
+            setSearchError("Could not search for that card, please try again");
+        } finally {
+            setIsSearching(false);
         }
-        setSearchError(null);
-        loadJourney(found);
     };
 
     const handleSave = async () => {
@@ -197,7 +191,7 @@ const AdminJourneyMap = () => {
         setSaveStatus("saving");
         setSaveError(null);
         try {
-            const res = await fetch(`${process.env.REACT_APP_SERVER_URL}/api/cards/${card._id}`, {
+            const res = await fetch(`${process.env.REACT_APP_SERVER_URL}/api/map/journeys/${card.number}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -214,12 +208,8 @@ const AdminJourneyMap = () => {
                 const body = await res.json().catch(() => null);
                 throw new Error(body?.message || `Saving journey failed with ${res.status}`);
             }
-            // The card update returns the whole card, only its journey fields are needed here
-            const { card: saved }: { card: JourneyCard } = await res.json();
-            const updated = { ...card, journey: saved.journey, isLocal: saved.isLocal };
-            // Keep the loaded list in step, so searching this card again shows the saved journey
-            setCards((prev) => prev.map((c) => (c._id === updated._id ? updated : c)));
-            loadJourney(updated);
+            // The server sends back the card with its saved journey
+            loadJourney(await res.json());
             setSaveStatus("saved");
             setTimeout(() => setSaveStatus("idle"), 2000);
         } catch (error) {
@@ -332,7 +322,7 @@ const AdminJourneyMap = () => {
                         inputProps={{ inputMode: "numeric" }}
                         sx={{ flex: 1 }}
                     />
-                    <Button type="submit" variant="outlined" disabled={isLoadingCards} startIcon={<Search size={16} />}>
+                    <Button type="submit" variant="outlined" disabled={isSearching} startIcon={<Search size={16} />}>
                         Search
                     </Button>
                 </Box>

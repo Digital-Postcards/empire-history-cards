@@ -27,14 +27,6 @@
 // 15. returns 200 and the card is gone from the store
 // 16. returns 404 when the card doesn't exist
 // 17. returns 400 when the service throws
-// getCardsForJourneys
-// 18. returns the journey cards with 200, filtered by the query string
-// 19. returns 400 with the error message when the service throws
-// updateCard (journeys)
-// 20. returns 400 when a journey has no end, and the card is left alone
-// 21. returns 400 when a journey has no start, and the card is left alone
-// 22. saves a local journey with its own end position
-// 23. saves an update with no journey at all
 
 import { Request } from "express";
 import { CardController } from "../../../controllers/cardController";
@@ -48,26 +40,10 @@ let uploadedCards: any[];
 
 function freshCards() {
   return [
-    {
-      _id: "card1",
-      item: "postcard",
-      number: 1000,
-      themes: ["Racism"],
-      journey: {
-        start: { country: "South Africa", city: "Cape Town", coordinates: [612, 520] },
-        end: { country: "USA", city: "New York", coordinates: [344, 242] },
-      },
-    },
+    { _id: "card1", item: "postcard", number: 1000, themes: ["Racism"] },
     { _id: "card2", item: "tradecard", number: 1001, themes: [] },
   ];
 }
-
-// A local journey as the admin journey editor saves it: same country at both
-// ends, but the end keeps its own pin position.
-const bombayToCalcutta = {
-  start: { country: "India", city: "Bombay", coordinates: [700, 330] },
-  end: { country: "India", city: "Calcutta", coordinates: [745, 318] },
-};
 
 function installCardServiceFake() {
   cardsDb = freshCards();
@@ -80,10 +56,6 @@ function installCardServiceFake() {
 
   svc.getScrapbookCards.mockImplementation(async () =>
     cardsDb.map((c) => ({ _id: c._id, item: c.item, image: "", themes: [] })),
-  );
-
-  svc.getJourneyCards.mockImplementation(async (query: any) =>
-    query?.hasJourney === "true" ? cardsDb.filter((c) => c.journey) : cardsDb,
   );
 
   svc.getCardById.mockImplementation(
@@ -314,83 +286,6 @@ describe("CardController", () => {
       await controller.updateCard(req, res, jest.fn());
 
       expect(res.body).toEqual({ message: "db down" });
-    });
-  });
-
-  describe("getCardsForJourneys", () => {
-    it("returns the journey cards with 200, filtered by the query string", async () => {
-      const req = { query: { hasJourney: "true" } } as any;
-      const res = mockRes();
-
-      await controller.getCardsForJourneys(req, res);
-
-      expect(res.body).toEqual([cardsDb[0]]);
-    });
-
-    it("returns 400 with the error message when the service throws", async () => {
-      (CardService.prototype as any).getJourneyCards.mockRejectedValue(
-        new Error("db down"),
-      );
-      const req = { query: { hasJourney: "true" } } as any;
-      const res = mockRes();
-
-      await controller.getCardsForJourneys(req, res);
-
-      expect(res.body).toEqual({ message: "db down" });
-    });
-  });
-
-  describe("updateCard (journeys)", () => {
-    it.each([
-      ["end", { start: bombayToCalcutta.start }],
-      ["start", { end: bombayToCalcutta.end }],
-    ])(
-      "returns 400 when a journey has no %s, and the card is left alone",
-      async (_, journey) => {
-        const before = JSON.parse(JSON.stringify(cardsDb[1]));
-        const req = {
-          params: { id: "card2" },
-          body: { journey, isLocal: true },
-        } as any;
-        const res = mockRes();
-
-        await controller.updateCard(req, res, jest.fn());
-
-        expect(res.body).toEqual({ message: "Journey needs a start and an end" });
-        expect(cardsDb[1]).toEqual(before);
-      },
-    );
-
-    it("saves a local journey with its own end position", async () => {
-      const req = {
-        params: { id: "card2" },
-        body: { journey: bombayToCalcutta, isLocal: true },
-      } as any;
-      const res = mockRes();
-
-      await controller.updateCard(req, res, jest.fn());
-
-      expect(res.statusCode).toEqual(200);
-      expect(cardsDb[1].isLocal).toEqual(true);
-      expect(cardsDb[1].journey.end).toEqual({
-        country: "India",
-        city: "Calcutta",
-        coordinates: [745, 318],
-      });
-    });
-
-    it("saves an update with no journey at all", async () => {
-      const req = {
-        params: { id: "card1" },
-        body: { description: "Sent from Cape Town" },
-      } as any;
-      const res = mockRes();
-
-      await controller.updateCard(req, res, jest.fn());
-
-      expect(res.statusCode).toEqual(200);
-      expect(cardsDb[0].description).toEqual("Sent from Cape Town");
-      expect(cardsDb[0].journey.end.city).toEqual("New York");
     });
   });
 

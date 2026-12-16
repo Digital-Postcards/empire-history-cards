@@ -93,7 +93,7 @@ const EmpireFilterMap = () => {
         const getJourneys = async () => {
             setIsLoadingJourneys(true);
             try {
-                const res = await fetch(`${process.env.REACT_APP_SERVER_URL}/api/cards/journeys?hasJourney=true`);
+                const res = await fetch(`${process.env.REACT_APP_SERVER_URL}/api/map/journeys`);
                 setJourneys(res.ok ? await res.json() : []);
             } catch (error) {
                 console.error("Failed to fetch journeys:", error);

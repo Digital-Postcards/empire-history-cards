@@ -38,31 +38,15 @@ export default class CardService {
     return cards.map(toScrapbookCard);
   }
 
-  // Cards of any type with just their journey fields, in card number order.
-  // Takes the same filters as getCardsByFilter, plus hasJourney for the public map.
-  public async getJourneyCards(filters: any, projection: Projection) {
-    const _query = await this.buildCardFilter(filters);
-    const cards = await this.findCards(_query, projection, true);
-    return cards.sort((a: any, b: any) => a.number - b.number);
-  }
-
   // Turns the query string filters into a single mongo filter object.
   private async buildCardFilter(filters: any) {
-    const {
-      type,
-      year,
-      withTags,
-      isInScrapbook,
-      originalLocation,
-      hasJourney,
-    } = filters;
+    const { type, year, withTags, isInScrapbook, originalLocation } = filters;
     const _query: any = {};
 
     if (type) _query.item = type;
     if (year) _query.date = { $regex: year };
     if (isInScrapbook) _query.isInScrapbook = isInScrapbook;
     if (originalLocation) _query.originalLocation = originalLocation;
-    if (hasJourney === "true") _query["journey.start"] = { $exists: true };
     if (withTags) {
       _query.themes = { $all: await this.resolveThemeIds(withTags) };
     }

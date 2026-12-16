@@ -14,4 +14,13 @@ mapRouter.get("/countries", mapController.getCountries);
 // PATCH /api/map/countries/:id - update coordinates after drag, admins only
 mapRouter.patch("/countries/:id", authenticate, mapController.updateCountryCoordinates);
 
+// GET /api/map/journeys - every card with a journey, for the public map
+mapRouter.get("/journeys", mapController.getJourneys);
+
+// GET /api/map/journeys/:number - one card by card number, for the admin editor
+mapRouter.get("/journeys/:number", authenticate, mapController.getJourneyByNumber);
+
+// PUT /api/map/journeys/:number - replace a card's journey, admins only
+mapRouter.put("/journeys/:number", authenticate, mapController.updateJourney);
+
 export default mapRouter;

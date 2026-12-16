@@ -56,11 +56,7 @@ export const cardsDb = [
 // Just enough of a mongo matcher for the operators CardService builds.
 export function matchesFilter(card: any, filter: any): boolean {
   return Object.entries(filter).every(([field, condition]: [string, any]) => {
-    // "journey.start" reads card.journey.start, the way mongo does
-    const value = field.split(".").reduce((obj, key) => obj?.[key], card);
-    if (condition && typeof condition === "object" && "$exists" in condition) {
-      return (value !== undefined) === condition.$exists;
-    }
+    const value = card[field];
     if (condition && typeof condition === "object" && "$regex" in condition) {
       return new RegExp(condition.$regex).test(String(value ?? ""));
     }
