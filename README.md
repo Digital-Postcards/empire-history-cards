@@ -16,7 +16,7 @@ This web application involves muliple moving parts. It is recommended to go thro
 
 ### Prerequisites
 
-- NodeJS (v20.18.0) ([Download](https://nodejs.org/en/download/package-manager))
+- NodeJS (v22) ([Download](https://nodejs.org/en/download/package-manager))
 - MongoDB server ([Download](https://www.mongodb.com/try/download/community))
 
 After you have these installed, you can check for correctness of the installation by running `node -v`, `npm -v` and `mongod --version` (which will display the versions for the installed utilities)
@@ -79,6 +79,8 @@ This should get your web app running on `http://locahost:3000` and the API on `h
 
 Once the initial setup is complete, follow the instructions as provided in the [deployment documentation](./scripts/deploy/README.md)
 
+Merging to `main` deploys automatically through GitHub Actions once the Jest and Playwright tests pass ([CI/CD documentation](./.github/workflows/readme.md)).
+
 ## Further documentation
 
 We have more documentation! Immerse yourself.
@@ -87,5 +89,5 @@ We have more documentation! Immerse yourself.
 - [Deployment documentation](./scripts/deploy/README.md)
 - [Getting postcards and tradecards locally](./scripts/pullimages/README.md)
 - [Database setup documentation](./DB_SETUP_LOCAL.md)
-- [Setting up self-hosted runners](./.github/workflows/readme.md)
+- [CI/CD workflows and self-hosted runners](./.github/workflows/readme.md)
 - [Performance Testing](./scripts/performance-testing/readme.md)

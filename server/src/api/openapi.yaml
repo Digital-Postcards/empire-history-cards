@@ -71,36 +71,6 @@ paths:
           $ref: "#/components/responses/Error"
         "404":
           $ref: "#/components/responses/NotFound"
-  /cards/journeys:
-    get:
-      summary: Returns every card with only its journey fields
-      description: >
-        Returns cards of any type (postcards and trade cards) with just their number, type, images, journey and local flag,
-        in card number order. Used by the journey editor and, with hasJourney=true, by the public map.
-        Takes the same type and year filters as /cards.
-      parameters:
-        - in: query
-          name: type
-          description: Only return cards of this type, e.g. postcard
-          schema:
-            type: string
-        - in: query
-          name: hasJourney
-          description: When "true", only return cards that have a saved journey (used by the public map)
-          schema:
-            type: string
-            enum: ["true"]
-      responses:
-        "200":
-          description: A JSON array of cards with their journeys
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/PostcardJourney"
-        "400":
-          $ref: "#/components/responses/Error"
   /cards/{id}:
     get:
       summary: Represents a card
@@ -174,6 +144,82 @@ paths:
           $ref: "#/components/responses/Error"
         "404":
           $ref: "#/components/responses/NotFound"
+  /map/journeys:
+    get:
+      summary: Returns every card that has a journey
+      description: >
+        Returns every card with a saved journey, with just its number, type, images, journey and local flag,
+        in card number order. Used by the public map.
+      responses:
+        "200":
+          description: A JSON array of cards with their journeys
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PostcardJourney"
+        "500":
+          $ref: "#/components/responses/Error"
+  /map/journeys/{number}:
+    parameters:
+      - in: path
+        name: number
+        description: The card number (not the _id), digits only
+        required: true
+        schema:
+          type: string
+          pattern: "^\\d+$"
+    get:
+      summary: Returns one card's journey by card number
+      description: Used by the admin journey editor to search for a card. Needs a login cookie.
+      responses:
+        "200":
+          description: The card with its journey fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostcardJourney"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          description: Not logged in
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/Error"
+    put:
+      summary: Replaces one card's journey
+      description: >
+        Writes only journey and isLocal. Each stop is rebuilt from its country, city and coordinates,
+        so any other fields in the body are ignored. Needs a login cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [journey]
+              properties:
+                journey:
+                  $ref: "#/components/schemas/Journey"
+                isLocal:
+                  type: boolean
+      responses:
+        "200":
+          description: The updated card with its journey fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostcardJourney"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          description: Not logged in
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/Error"
   /authentication/is_authenticated:
     get:
       summary: Check if user is authenticated

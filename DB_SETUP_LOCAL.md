@@ -11,6 +11,7 @@ This guide walks you through the process of exporting collections from a remote 
 - `iimages`
 - `itags`
 - `iusers`
+- `icountries`
 
 ---
 
@@ -23,6 +24,7 @@ mongoexport --db database --collection icards --out icards.json
 mongoexport --db database --collection iimages --out iimages.json
 mongoexport --db database --collection itags --out itags.json
 mongoexport --db database --collection iusers --out iusers.json
+mongoexport --db database --collection icountries --out icountries.json
 ```
 
 ✅ Each command will confirm the number of documents exported.
@@ -45,6 +47,7 @@ scp dhroot@129.10.111.197:icards.json .
 scp dhroot@129.10.111.197:iimages.json .
 scp dhroot@129.10.111.197:itags.json .
 scp dhroot@129.10.111.197:iusers.json .
+scp dhroot@129.10.111.197:icountries.json .
 ```
 
 🔑 You’ll be prompted to enter the remote server’s password during the copy process.
@@ -60,6 +63,7 @@ mongoimport --db database --collection icards --file icards.json
 mongoimport --db database --collection iimages --file iimages.json
 mongoimport --db database --collection itags --file itags.json
 mongoimport --db database --collection iusers --file iusers.json
+mongoimport --db database --collection icountries --file icountries.json
 ```
 
 ✅ You should see a success message for each import.
@@ -90,6 +94,7 @@ db.icards.findOne()
 db.iimages.findOne()
 db.itags.findOne()
 db.iusers.findOne()
+db.icountries.findOne()
 ```
 
 ---
