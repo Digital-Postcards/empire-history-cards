@@ -26,6 +26,8 @@ On connecting to the server, you will be presented with the default banner of th
 
 ## Deployment
 
+Merging to `main` now deploys automatically through GitHub Actions once the Jest and Playwright tests pass ([See the workflows here](../../.github/workflows/readme.md)). The `deploy` command below can still be used to deploy manually.
+
 The process of deploying the application has been greatly simplified by the inclusion of a `deploy` command. Simply running `deploy` from the terminal should pull the latest changes from the git repository, install dependencies, build both the frontend and backend, and re-deploy the application ([See the script here](./index.sh)).
 
 ### Set up the `deploy` command to run seamlessly
@@ -40,7 +42,7 @@ Without this environment variable, you will have to enter your GitHub credential
 
 ## Frontend deployment
 
-For production, put `http://129.10.111.197` as the value for `REACT_APP_SERVER_URL`.
+For production, put `https://visualdomesticlaborhistory.khoury.northeastern.edu` as the value for `REACT_APP_SERVER_URL`.
 
 Lines 7-14 of the script deal with installing dependencies, creating the production build of the frontend, and deploying the frontend.
 
@@ -48,7 +50,7 @@ Creating the a [production build of a React app](https://create-react-app.dev/do
 
 ## Backend deployment
 
-For production, put `mongodb://localhost:27017/database` as the value for `MONGODB_URI`.
+For production, put `mongodb://localhost:27017/database` as the value for `MONGODB_URI` and `127.0.0.1` as the value for `HOST`.
 
 Lines 16-26 of the script deal with installing dependencies, creating the production build of the backend, and restarting the NodeJS server.
 

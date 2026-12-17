@@ -15,6 +15,8 @@ The VM uses an [Apache web server](https://www.geeksforgeeks.org/how-to-use-apac
 
 The frontend and backend are deployed on the same VM. The frontend is served directly via `/var/www/digitalhum` after the build files are copied into that folder.
 
+In production the backend runs with `HOST=127.0.0.1`, so the API only listens on the VM itself and can only be reached through Apache, not directly on port 3002.
+
 The individual configuration files are as outlined below. Specific values/details have been left out for generality.
 
 ### Frontend configuration
